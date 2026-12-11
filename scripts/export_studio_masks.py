@@ -1,8 +1,8 @@
-"""Export camera-aligned masks from a rendered studio; never save scene changes.
+"""Export the web image, masks and camera metadata from a styled room.
 
-blender -b art/isometric_studio_warm_organic.blend -P scripts/export_studio_masks.py
-blender -b art/isometric_studio_warm_bedside.blend -P scripts/export_studio_masks.py
-blender -b art/isometric_studio_warm_laptop.blend -P scripts/export_studio_masks.py
+blender -b art/room_golden_hour.blend -P scripts/export_studio_masks.py
+
+Run this on a styled room, never the base. Scene changes are not saved.
 """
 import json
 import shutil
@@ -58,7 +58,8 @@ if has_bedside:
     groups.append(('bedside', [bedside_collection], None, None, (2.23, -1.16, .59), 10.9))
 props = []
 for key, collections, inspect_id, label, anchor, depth in groups:
-    objects = {o for name in collections for o in bpy.data.collections[name].all_objects if o.type == 'MESH'}
+    objects = {o for name in collections for o in bpy.data.collections[name].all_objects
+               if o.type == 'MESH' and not o.get('lies_on_floor')}
     vertices = [project(o.matrix_world @ Vector(corner)) for o in objects for corner in o.bound_box]
     props.append({
         'id': key, 'src': '/assets/studio/organic-room.png',
@@ -83,6 +84,8 @@ metadata = {
     'width': width, 'height': height, 'viewBox': f'0 0 {width} {height}',
     'background': '/assets/studio/organic-room.png', 'gridWidth': 10, 'gridDepth': 13,
     'floorCorners': [project(p) for p in [(2.5, 1.55, .02), (2.5, -1.45, .02), (-1.4, -1.45, .02), (-1.4, 1.55, .02)]],
+    # Outline of the foundation where it meets the ground, for the page's soft shadow.
+    'footprint': [project(p) for p in [(2.6, 1.7, -.17), (2.6, -1.7, -.17), (-1.6, -1.7, -.17), (-1.6, 1.7, -.17)]],
     'blocked': blocked, 'props': props,
     'sourceNote': f'Render and visible-surface masks from {source.relative_to(ROOT)}; floor grid projected through the same orthographic camera.',
 }
@@ -102,6 +105,8 @@ scene.render.image_settings.file_format = 'PNG'
 scene.render.image_settings.color_mode = 'BW'
 scene.render.dither_intensity = 0
 scene.render.film_transparent = False
+# Masks follow the geometry exactly; the painterly pass is for the artwork only.
+scene.render.use_compositing = False
 scene.view_settings.view_transform = 'Standard'
 scene.view_settings.look = 'None'
 scene.view_settings.exposure = 0
@@ -118,6 +123,9 @@ shading.show_object_outline = False
 for o in scene.objects:
     if o.type == 'MESH':
         o.hide_render = o.hide_render or not o.visible_camera
+    # Anything lying flat on the floor is walked over, so it never covers a visitor.
+    if o.get('lies_on_floor'):
+        o.hide_render = True
 
 for key, collections, *_ in groups:
     keep = {o for name in collections for o in bpy.data.collections[name].all_objects}

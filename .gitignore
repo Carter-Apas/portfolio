@@ -26,3 +26,6 @@ data/
 *.njsproj
 *.sln
 *.sw?
+
+# Blender backups
+*.blend1

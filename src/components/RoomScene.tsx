@@ -202,6 +202,9 @@ function RoomScene({
       preserveAspectRatio="xMidYMid meet"
     >
       <defs>
+        <filter id="room-ground-shade" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="34" />
+        </filter>
         {STUDIO_SCENE.props.map((prop) => (
           <mask
             id={`foreground-${prop.id}`}
@@ -221,6 +224,12 @@ function RoomScene({
           </mask>
         ))}
       </defs>
+      {/* The render is only the room; its shade on the backdrop is drawn here. */}
+      <polygon
+        className="room-ground-shade"
+        points={STUDIO_SCENE.footprint.map((p) => p.join(",")).join(" ")}
+        filter="url(#room-ground-shade)"
+      />
       <image
         href={STUDIO_SCENE.background}
         width={STUDIO_SCENE.width}

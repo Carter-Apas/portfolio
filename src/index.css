@@ -1008,9 +1008,20 @@ button {
   }
 }
 
-/* Continue the cool backdrop around the warm Blender render. */
+/* One dusk backdrop runs across the whole stage; the render is only the room. */
 .room-stage {
-  background: #354c60;
+  background:
+    radial-gradient(
+      ellipse 85% 70% at 38% 78%,
+      rgba(86, 118, 150, 0.5) 0%,
+      rgba(86, 118, 150, 0) 70%
+    ),
+    linear-gradient(168deg, #1d2a40 0%, #283a53 48%, #324b66 100%);
+}
+.room-ground-shade {
+  fill: rgba(11, 18, 32, 0.5);
+  transform: translateY(22px);
+  pointer-events: none;
 }
 
 .animal-identity-preview {

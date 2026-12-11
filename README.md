@@ -137,26 +137,95 @@ coordination and a shared Assistant queue.
 
 ## Edit the studio
 
-The current artwork is `art/isometric_studio_warm_laptop.png`, rendered from
-`art/isometric_studio_warm_laptop.blend`. The closed laptop rests on an inclined
-arm tray. The scene includes an Elliot Wild Oak
-three-drawer bedside, a potted fern and a Chalk Google Nest Mini, plus warm window lighting,
-foliage, sage plaster, a mottled floor, and the framed university certificate.
-Earlier Blender scenes and the illustration trial remain available in the repo.
+The room lives in two kinds of Blender file:
 
-After rendering the full scene to that PNG, export the web image, masks, and
-camera metadata with Blender 5.2:
+| File | What it holds | How it changes |
+| --- | --- | --- |
+| `art/room_base.blend` | The room itself: walls, furniture, props and the orthographic camera, with plain working lights. | Edited directly, by hand in Blender or with a `scripts/model_room_*.py` script. It is saved in place; git keeps the history, so there are no numbered variants. |
+| `art/room_<style>.blend` and `.png` | One look for that room: lighting, colour, surface finish, the compositor pass, and any objects that belong only to that look. | Generated from the base by `scripts/style_room_<style>.py`. Never edited by hand, because the next run replaces it. |
+
+The site currently uses one style, `golden_hour`.
+
+Where a change goes:
+
+- **What is in the room** (a new prop, a remodelled chair, furniture moved):
+  start from `art/room_base.blend`, then re-run the style script and the
+  exporter. Every style picks the change up.
+- **How the room looks** (sun, colours, mood, paint filter): change the style
+  script and re-run it. The base is not touched.
+- **A new look** (say a neon cyberpunk room): add
+  `scripts/style_room_cyberpunk.py`, which opens the base and saves
+  `art/room_cyberpunk.blend`. A style may add its own objects, such as signs
+  or the painted foliage outside the golden-hour window, and may hide or
+  recolour base objects. It must not move the camera or rename the numbered
+  collections (`01 PC tower` … `11 Elliot bedside …`), because the exporter and
+  the avatar sprites rely on them.
+
+Commit the base, each styled `.blend`, and its `.png`; older versions stay in
+git history.
+
+### Model the room
+
+The base holds the closed laptop on its inclined arm tray, the Elliot Wild Oak
+three-drawer bedside with a potted fern and a Chalk Google Nest Mini, the
+surfboard, and the framed university certificate. Three props have their own
+rebuild scripts. Each removes the prop, builds it again, and saves the file it
+was run on, so it is safe to run more than once:
 
 ```bash
-blender -b art/isometric_studio_warm_laptop.blend -P scripts/export_studio_masks.py
+blender -b art/room_base.blend -P scripts/model_room_keyboard.py   # ZSA Moonlander
+blender -b art/room_base.blend -P scripts/model_room_chair.py      # Herman Miller Aeron
+blender -b art/room_base.blend -P scripts/model_room_surfboard.py  # Firewire Machado Mashup
+```
+
+To try a change without touching the base, copy it somewhere else and run the
+script on the copy.
+
+### Style the room
+
+`scripts/style_room_golden_hour.py` builds the golden-hour look and renders it.
+It follows the illustration trial in `art/warm_render.png`:
+
+```bash
+blender -b art/room_base.blend -P scripts/style_room_golden_hour.py
+```
+
+- One low sun lights the room. It enters through the visible window and
+  through a tall window in the cut-away left wall, which is never seen but
+  lays two panes of light across the floor and up the right wall. A second sun
+  with the same direction lifts only the floor and rug, since light that low
+  barely grazes them.
+- Leaf clusters outside both windows are hidden from the camera and only cast
+  shadows. The view through the window is flat painted foliage, sky and cloud.
+- The film is transparent: the PNG holds only the room. The page draws the
+  backdrop gradient across the whole stage (`.room-stage` in `src/index.css`)
+  and a soft shadow beneath the room, so there is no seam around the artwork.
+- A compositor pass (Kuwahara brush, soft glow, a little saturation) gives the
+  painted finish. Colour uses the Khronos PBR Neutral view so sunlit highlights
+  stay golden instead of clipping.
+
+Set `STUDIO_PREVIEW=50 STUDIO_PREVIEW_OUT=/tmp/preview.png` for a quick
+half-size test that does not save anything. Add
+`STUDIO_PREVIEW_CROP=x0,y0,x1,y1` (fractions of the frame from the top left)
+with a percentage above 100 for a close-up of one prop. Sun angle, strengths
+and exposure can be overridden the same way; see the `STUDIO_*` variables in
+the script.
+
+### Export to the site
+
+After styling, export the web image, masks, and camera metadata with
+Blender 5.3:
+
+```bash
+blender -b art/room_golden_hour.blend -P scripts/export_studio_masks.py
 ```
 
 This copies the artwork to `public/assets/studio/organic-room.png` and renders
 six white-on-black visible-surface masks directly from the Blender geometry.
 The SVG uses those luminance masks to redraw furniture among avatars in depth
 order, including the chair's mesh openings. `organic-scene.json` holds the floor
-corners and hotspot polygons projected through the same camera, plus collision
-tiles. The exporter runs in a separate Blender process and never saves its
+corners, the foundation footprint used for the page's shadow, and hotspot
+polygons projected through the same camera, plus collision tiles. The exporter runs in a separate Blender process and never saves its
 temporary material, render, or visibility changes to the source scene.
 
 Keep the camera orthographic. If you move furniture, update the collision
@@ -173,10 +242,14 @@ activation, focus trapping, outside-click dismissal, and Escape.
 ## Art sources
 
 - Studio: original simplified Blender models based on personal photo references.
-  Product appearance references: [Herman Miller Aeron](https://www.hermanmiller.com/en_apc/products/seating/office-chairs/aeron-chair/specs/)
-  and [Bambu Lab A1 mini](https://us.store.bambulab.com/products/a1-mini).
-  No third-party 3D models or product photography are bundled. The tree backdrop
-  is an AI-generated image embedded in the blend; its source and prompt are in
+  Product appearance references: [Herman Miller Aeron](https://www.hermanmiller.com/en_apc/products/seating/office-chairs/aeron-chair/specs/),
+  [Bambu Lab A1 mini](https://us.store.bambulab.com/products/a1-mini),
+  [ZSA Moonlander](https://www.zsa.io/moonlander), and the Firewire Mashup
+  surfboard.
+  No third-party 3D models or product photography are bundled. The foliage
+  outside the window is painted procedurally by the golden-hour style. The base
+  room still carries an AI-generated tree backdrop, which that style removes;
+  its source and prompt are in
   `art/textures/window_trees.png` and `art/textures/window_trees_prompt.txt`.
 - Legacy room tiles (retained, not used by the current scene): "Isometric Room Builder" by Thurraya. The included licence permits
   personal and commercial projects and modification.
