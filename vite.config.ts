@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from "vite";
-import react from "@vitejs/plugin-react";
+import babel from "@rolldown/plugin-babel";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { createNotificationHandler, notificationOptions } from "./server/notifications.mjs";
 import { attachRoomServer, roomOptions, clientAddress } from "./server/room.mjs";
@@ -12,11 +13,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       tailwindcss(),
-      react({
-        babel: {
-          plugins: [["babel-plugin-react-compiler"]],
-        },
-      }),
+      react(),
+      babel({ presets: [reactCompilerPreset()] }),
       {
         name: "studio-chat-services",
         configureServer(server) {

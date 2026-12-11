@@ -67,7 +67,7 @@ function App() {
   const [position, setPosition] = useState<Position>(STARTING_POSITION);
   const [facing, setFacing] = useState<Facing>("se");
   const [players, setPlayers] = useState<Player[]>([]);
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [
     {
       id: "welcome",
       playerId: "studio",
@@ -87,14 +87,16 @@ function App() {
   const assistantRef = useRef<ReturnType<typeof connectAssistant> | null>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
   const connectionRef = useRef<ReturnType<typeof connectToRoom> | null>(null);
-  const playerId = useRef<string>(createId());
+  // Render reads selfId; callbacks read playerId so they see a server-assigned id immediately.
+  const [selfId, setSelfId] = useState<string>(createId);
+  const playerId = useRef(selfId);
   const positionRef = useRef(position);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const detailRef = useRef<HTMLElement>(null);
   const { name, animal } = identity;
 
   const currentPlayer: Player = {
-    id: playerId.current,
+    id: selfId,
     name: name.trim() || "Guest",
     animal,
     position,
@@ -145,6 +147,7 @@ function App() {
     const connection = connectToRoom(currentPlayer, handleRoomEvent, {
       onReady(player, token) {
         playerId.current = player.id;
+        setSelfId(player.id);
         assistantToken.current = token;
         assistantRef.current?.close();
         assistantRef.current = connectAssistant(
@@ -348,7 +351,7 @@ function App() {
                     className="message-avatar"
                     style={{
                       background:
-                        message.assistant ? "#b7d5c1" : message.playerId === playerId.current
+                        message.assistant ? "#b7d5c1" : message.playerId === selfId
                           ? "#f4b942"
                           : "#b6a4ff",
                     }}
