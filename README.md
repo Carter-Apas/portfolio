@@ -165,8 +165,8 @@ footprints and depths in the exporter before regenerating the assets.
 Popup copy lives in `INTERACTIVE_SPOTS` in `src/roomData.ts`. The computer
 describes ElementX experience, the workbench opens the maker’s lab, and the
 surfboard covers time outdoors. The certificate opens education and
-certifications, with the Mechatronics honours degree and AWS Solutions Architect
-Associate certification.
+certifications, with the Mechatronics honours degree, AWS Solutions Architect
+Associate certification, and Anthropic Claude Developer Foundations certificate.
 Popups support keyboard
 activation, focus trapping, outside-click dismissal, and Escape.
 

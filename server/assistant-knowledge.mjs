@@ -16,6 +16,7 @@ Education and certifications:
 - NCEA Levels 1, 2 and 3, New Zealand, February 2014–November 2016;
   Excellence in Physics, Chemistry and Biology.
 - AWS Certified Solutions Architect – Associate.
+- Anthropic Claude Developer Foundations Certificate.
 
 Experience:
 - ElementX, New Zealand: Fullstack Software Engineer, June 2022–present.

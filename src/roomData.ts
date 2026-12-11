@@ -92,6 +92,10 @@ export const INTERACTIVE_SPOTS = [
         issuer: "Amazon Web Services",
         qualification: "AWS Certified Solutions Architect – Associate",
       },
+      {
+        issuer: "Anthropic",
+        qualification: "Claude Developer Foundations Certificate",
+      },
     ],
     href: "",
     linkLabel: "",
